@@ -9,7 +9,13 @@
 要点：不返回内容 ≠ 什么都不发。必须回一个 204 空响应，否则浏览器会等到超时。
 
 接线：LED -> GPIO4，蜂鸣器 -> GPIO5（按需改）
-用法：改 WiFi 账号密码 → 存成 main.py → 复位，串口会打印 IP
+      ESP32 / ESP32-C3 / C6 / S2 / S3 这组脚都能用，换板不用改线
+用法：改 WiFi 账号密码 → 存成 main.py → 复位，串口会打印芯片型号和 IP
+
+ESP32-C3 注意事项：
+  * 只有 2.4GHz WiFi，5G 热点连不上
+  * GPIO2/8/9 是 strapping 脚，别接负载；板载 RGB 在 GPIO8，是 WS2812
+  * 没有内置电容触摸，需要触摸就接 TTP223 数字模块（或用 micropython_main.py）
 """
 
 import network
@@ -26,6 +32,15 @@ PORT = 8080
 LED_PIN = 4
 BUZZER_PIN = 5
 # ---------------------------------------------------------
+
+
+def chip_name():
+    """芯片型号，例如 'ESP32C3 module with ESP32C3'。"""
+    try:
+        import os
+        return os.uname().machine or "unknown"
+    except Exception:
+        return "unknown"
 
 led = Pin(LED_PIN, Pin.OUT)
 buzzer = Pin(BUZZER_PIN, Pin.OUT)
@@ -45,12 +60,13 @@ def connect_wifi():
     wlan = network.WLAN(network.STA_IF)
     wlan.active(True)
     if not wlan.isconnected():
-        print("连接 WiFi…")
+        print("芯片:", chip_name())
+        print("连接 WiFi…（只支持 2.4GHz，5G 热点连不上）")
         wlan.connect(WIFI_SSID, WIFI_PASSWORD)
         start = time.time()
         while not wlan.isconnected():
             if time.time() - start > 20:
-                print("连不上，检查账号密码")
+                print("连不上，检查账号密码 / 是不是 5G 热点")
                 return None
             time.sleep(0.3)
     print("IP:", wlan.ifconfig()[0])
@@ -112,10 +128,14 @@ def main():
     connect_wifi()
 
     s = socket.socket()
-    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    try:
+        # lwIP 上部分固件不支持，失败也无所谓
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    except Exception:
+        pass
     s.bind(("0.0.0.0", PORT))
     s.listen(5)
-    print("监听 0.0.0.0:%d" % PORT)
+    print("监听 0.0.0.0:%d  (%s)" % (PORT, chip_name()))
 
     while True:
         conn, addr = s.accept()

@@ -1,7 +1,8 @@
 # ESP32-Wed · 网页按钮控制台
 
 > 一个可以随便加按钮的网页面板：按下按钮，就往指定的 IP / 端口发一条消息（主要给 ESP32）。
-> 按钮能拖、能改色、能分组；配套一个单文件 Python 库，三行代码让 ESP32 开服务、被查询、收指令。
+> 按钮能拖、能改色、能分组；配套一个单文件 Python 库，三行代码让板子开服务、被查询、收指令。
+> 固件支持 **ESP32 / ESP32-C3 / C6 / C2 / S2 / S3**，芯片自动识别，换板不用改代码。
 
 - 🌐 在线版：<https://lichenyu27.github.io/ESP32-Wed/>（已在 `lichenyu27.github.io` 站点下托管）
 - 🐍 Python 库：`python/esp32web.py`（CPython 与 MicroPython 通用，零依赖）
@@ -39,7 +40,9 @@ ESP32-Wed/
 ├── python/
 │   └── esp32web.py             Python 库 + 命令行工具（单文件）
 ├── examples/
-│   ├── micropython_main.py     ESP32 端完整示例（WiFi + LED + 蜂鸣器 + 触摸）
+│   ├── board_pins.py           板型档案（ESP32 / C3 / C6 / C2 / S2 / S3 自动识别）
+│   ├── chip_check.py           芯片自检：打印型号、建议引脚、可用内存
+│   ├── micropython_main.py     板子端完整示例（WiFi + LED + 蜂鸣器 + 触摸）
 │   ├── micropython_minimal.py  只收不回的最小示例（裸 socket，回 204）
 │   └── pc_demo.py              电脑端示例（没有板子也能先把网页调通）
 ├── .vscode/launch.json         VS Code 按 F5 直接跑（自动开浏览器）
@@ -352,38 +355,67 @@ conn.send(b"HTTP/1.1 204 No Content\r\n"
 
 ---
 
-## 5. 在 ESP32 上跑起来（MicroPython）
+## 5. 在板子上跑起来（MicroPython）
+
+**支持的芯片**：ESP32、ESP32-C3、C6、C2、S2、S3 —— 代码自动识别，换板不用改一行。识别逻辑在 [`examples/board_pins.py`](./examples/board_pins.py)。
 
 ### 5.1 接线
 
-| 模块 | GPIO | 说明 |
-| --- | --- | --- |
-| LED | 4 | 串 220Ω 电阻到 GND |
-| 蜂鸣器 | 5 | 有源蜂鸣器直接接，无源的要用 PWM |
-| 触摸模块 | 6 | 触摸输出脚，部分型号是 GPIO4/2，按板子改 |
+三块板子默认用同一组脚，换板不用改线：
+
+| 模块 | GPIO | ESP32 / S2 / S3 | ESP32-C3 / C6 / C2 |
+| --- | --- | --- | --- |
+| LED | 4 | 串 220Ω 到 GND | 同左 |
+| 蜂鸣器 | 5 | 有源蜂鸣器可直接接；无源的用 PWM | 同左，但建议加三极管（C3 单脚驱动约 40mA） |
+| 触摸 | 6 | **直接接金属片/导线**，用内置电容触摸 | **必须接 TTP223 等数字模块**，C3 没有电容触摸 |
+
+接线不一样就改 `examples/micropython_main.py` 顶部的 `LED_PIN` 等三个常量。
 
 ### 5.2 烧固件
 
-用 [Mixly](https://mixly.org/) 或 Thonny 烧 MicroPython 固件（ESP32 通用版即可），保证能进 REPL。
+先确认芯片型号：把 `examples/chip_check.py` + `examples/board_pins.py` 拷到板子上，REPL 里执行 `import chip_check`，会打印型号、建议引脚、可用内存。懒得拷就看板子丝印，或跑 `esptool.py flash_id`。
+
+然后下对应固件：
+
+| 芯片 | 固件 | 烧写偏移 | esptool 参数 |
+| --- | --- | --- | --- |
+| ESP32 | [ESP32_GENERIC](https://micropython.org/download/ESP32_GENERIC/) | `0x1000` | `--chip esp32` |
+| **ESP32-C3** | [ESP32_GENERIC_C3](https://micropython.org/download/ESP32_GENERIC_C3/) | `0x0` | `--chip esp32c3` |
+| ESP32-S3 | [ESP32_GENERIC_S3](https://micropython.org/download/ESP32_GENERIC_S3/) | `0x0` | `--chip esp32s3` |
+| ESP32-C6 | [ESP32_GENERIC_C6](https://micropython.org/download/ESP32_GENERIC_C6/) | `0x0` | `--chip esp32c6` |
+
+C3 的命令长这样（`COM6` 换成设备管理器里看到的那个口）：
+
+```bash
+esptool.py --chip esp32c3 --port COM6 erase_flash
+esptool.py --chip esp32c3 --port COM6 --baud 460800 write_flash -z 0x0 ESP32_GENERIC_C3-*.bin
+```
+
+烧不进去就按住板上的 **BOOT（GPIO9）** 再点一下 **RST**，进下载模式后重试。
 
 ### 5.3 上传代码
 
 1. 把 `python/esp32web.py` 拷到板子根目录
-2. 把 `examples/micropython_main.py` 改名成 `main.py` 拷进去
-   （想「只收不回」就用 `examples/micropython_minimal.py`，那个连 `esp32web.py` 都不需要）
-3. 改里面的 `WIFI_SSID` / `WIFI_PASSWORD`
-4. 复位，串口会打印：
+2. 把 `examples/board_pins.py` 也拷进去（板型识别表，缺了会报 `ImportError`）
+3. 把 `examples/micropython_main.py` 改名成 `main.py` 拷进去
+   （想「只收不回」就用 `examples/micropython_minimal.py`，那个不依赖前两个文件）
+4. 改里面的 `WIFI_SSID` / `WIFI_PASSWORD`
+5. 复位，串口会打印芯片型号和 IP：
 
 ```
+[boot] ESP32-C3（自动识别：ESP32C3 module with ESP32C3）LED=GPIO4 BUZZER=GPIO5 TOUCH=GPIO6 内置触摸=无
+  · 没有内置电容触摸：GPIO6 要接 TTP223 之类的数字触摸模块，代码自动走数字轮询
 [wifi] 已连接，IP = 192.168.4.1
 [esp32web] 服务已启动 http://192.168.4.1:8080  (esp32-led)
-[esp32web] 监听中 http://192.168.4.1:8080  (Ctrl+C 结束)
 ```
+
+Thonny 里记得把解释器选成对应的 ESP32-C3 端口，而不是 MicroPython 默认项以外的串口。
 
 ### 5.4 验证
 
 浏览器打开 `http://192.168.4.1:8080/status`，能看到 JSON 就通了。
 再回到网页面板，按钮地址填 `http://192.168.4.1:8080/cmd`，按下去板子的 LED 就该亮。
+摸一下触摸脚，串口会打印 `[touch] 第 1 次触摸（ESP32-C3）`，LED 同步翻转。
 
 ### 5.5 不用库、纯手写也行
 
@@ -408,6 +440,55 @@ while True:
 关键是那行 `Access-Control-Allow-Origin`，少了它网页就报 CORS。
 
 只想收指令、不返回内容的话，把响应换成 `HTTP/1.1 204 No Content` + `Content-Length: 0`，完整代码见 [`examples/micropython_minimal.py`](./examples/micropython_minimal.py)，说明见本文 §4.5。
+
+### 5.6 ESP32-C3 专项说明
+
+C3 是 RISC-V 单核，跟经典 ESP32 差别比想象中大，这几点最容易踩：
+
+**① 没有电容触摸**
+
+`machine.TouchPad` 在 C3 上根本不存在。示例会根据芯片自动判断：C3 走 `Pin.IN` 读数字电平（配 TTP223 模块），ESP32 / S2 / S3 走 `TouchPad` 读电容值。所以 C3 接金属片是没反应的，必须用模块。
+
+**② GPIO 只有 15 个能用**
+
+```
+可用     : 0 1 2 3 4 5 6 7 8 9 10 18 19 20 21
+接Flash  : 11 12 13 14 15 16 17      ← 占用了，别碰
+USB      : 18(D-) 19(D+)             ← 用原生 USB 时别占用
+串口     : 20(RX) 21(TX)             ← 板载 USB 转串口在用
+Strapping: 2 8 9                     ← 上电电平决定启动模式
+```
+
+`2 / 8 / 9` 是 strapping 脚：GPIO9 是 BOOT 键，GPIO8 上电时必须为高（很多板子的 RGB 灯就挂在这里）。**拿它们驱动负载，轻则启动不稳定，重则进不了系统**，所以示例用的是 4/5/6。
+
+**③ 板载 RGB 不是普通 LED**
+
+DevKitM-1 的板载彩灯在 GPIO8，是 WS2812，得用 `neopixel` 驱动；`Pin(8, Pin.OUT)` 只会让它常亮或乱闪。
+
+**④ ADC 有一半被 WiFi 占着**
+
+C3 只有 ADC1（GPIO0~4，5 个通道）和 ADC2（GPIO5，1 个通道）。**WiFi 一开，ADC2 就读不了**，所以接光敏/电位器别用 GPIO5。
+
+**⑤ 只有 2.4GHz**
+
+5G 热点连不上，报错是"连接超时"，容易误判成密码错。示例里已经把这条写进提示。
+
+**⑥ 串口不一定是 COMx 那种**
+
+C3 开发板常用**原生 USB（USB-Serial/JTAG）**，Windows 设备管理器里显示成 "USB JTAG/serial debug unit"，Linux 是 `/dev/ttyACM0`；用 CH340/CH343 的板子才是 `/dev/ttyUSB0`。Thonny 里选错口会连不上。
+
+**⑦ 内存**
+
+400KB SRAM，MicroPython 实际可用堆 100~200KB。这个 HTTP 服务本身只占几 KB，但别在回调里存大字符串。`srv.info()` 能看 `gc.mem_free()`。
+
+### 5.7 其他芯片
+
+`board_pins.py` 里还带了 C6 / C2 / S2 / S3 的档案，逻辑与 C3 一致：C6 / C2 无触摸（走数字模块），S2 / S3 有触摸（走 TouchPad）。识别不准时可以直接指定：
+
+```python
+import board_pins as board
+cfg = board.profile("c3")     # 强制按 C3 处理
+```
 
 ---
 
@@ -452,6 +533,21 @@ https 页面请求 http 设备会被浏览器判为混合内容，直接拦截�
 Chrome 142 之后，公网 https 页面访问 `127.0.0.1` 需要用户授权。
 地址栏左侧会出现一个「允许访问本地设备」的图标，点允许即可；不想折腾就直接从 `http://127.0.0.1:8765` 打开页面，那是同源，不需要授权。
 （代理服务端已经带上 `Access-Control-Allow-Private-Network: true`，只是浏览器的权限确认绕不过去。）
+</details>
+
+<details>
+<summary><b>ESP32-C3 连不上 WiFi / 触摸没反应 / LED 不亮</b></summary>
+
+按芯片对症：
+
+| 现象 | 原因 | 解决 |
+| --- | --- | --- |
+| `[wifi] 连接超时` | 热点是 5GHz | C3 只支持 2.4GHz，换 2.4G 热点或开双频合一 |
+| 摸金属片没反应 | C3 没有电容触摸 | 换成 TTP223 数字模块接 GPIO6 |
+| 触摸模块一直触发 | 模块输出低有效 | 把 `TOUCH_ACTIVE_HIGH` 改成 `False` |
+| LED 不亮 | 用了 GPIO8（板载 WS2812） | 外接 LED 用 GPIO4，板载彩灯要 neopixel |
+| 一上电就进下载模式 | 占用了 GPIO9 / GPIO2 / GPIO8 | 换到 4/5/6 这类普通脚 |
+| Thonny 连连不上 | 选了 CH340 的 COM 口 | C3 原生 USB 是 `USB JTAG/serial debug unit`（Linux `/dev/ttyACM0`） |
 </details>
 
 <details>

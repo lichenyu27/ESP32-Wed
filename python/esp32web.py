@@ -6,9 +6,12 @@ esp32web —— ESP32 与网页互通的极简 HTTP 工具库
 单文件、零依赖，同一份代码既能在 PC 的 CPython 上跑，也能直接丢进
 ESP32 的 MicroPython 里当 main.py 用。
 
+芯片兼容：ESP32、ESP32-C3、C6、C2、S2、S3（MicroPython 官方固件均可）。
+库本身只用 socket / time / json，跟芯片无关；引脚差异由 examples/board_pins.py 处理。
+
 三个核心功能
 ------------
-1. start()   —— 在 ESP32 上启动一个 IP 地址（开一个 HTTP 服务，绑定端口）
+1. start()   —— 在板子上启动一个 IP 地址（开一个 HTTP 服务，绑定端口）
 2. query()   —— 查询这个地址（拿 /status、看延迟、确认板子活着）
 3. listen()  —— 监听其他地址发来的信息（网页按钮、另一块板子、脚本）
 
@@ -16,8 +19,8 @@ ESP32 的 MicroPython 里当 main.py 用。
 4. send()    —— 主动往某个地址发一条消息（命令行 / 脚本都好用）
 5. ui 子命令 —— 本地托管网页面板 + 反向代理，彻底绕开 CORS 与 HTTPS 混合内容
 
-MicroPython 用法（ESP32 上）
----------------------------
+MicroPython 用法（ESP32 / ESP32-C3 / S2 / S3 …）
+-----------------------------------------------
     import esp32web
     srv = esp32web.start(port=8080, name="my-esp32")
 
@@ -419,6 +422,15 @@ class Esp32Web(object):
     def on(self, path, handler):
         """注册自定义路由。handler(req) 返回 dict / str / (status, body)。"""
         self.routes[path] = handler
+        return self
+
+    def on_message(self, callback):
+        """注册全局消息回调：所有没被 on() 接管的消息都会交给它。
+
+        和 listen(callback=...) 等价，区别是这个只登记回调、不阻塞，
+        适合自己在 while 循环里 poll() 的写法（MicroPython 上常用）。
+        """
+        self.callback = callback
         return self
 
     def history(self, limit=None):
