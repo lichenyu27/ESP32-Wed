@@ -4,7 +4,8 @@
 > 按钮能拖、能改色、能分组；配套一个单文件 Python 库，三行代码让板子开服务、被查询、收指令。
 > 固件支持 **ESP32 / ESP32-C3 / C6 / C2 / S2 / S3**，芯片自动识别，换板不用改代码。
 
-- 🌐 在线版：<https://lichenyu27.github.io/ESP32-Wed/>（已在 `lichenyu27.github.io` 站点下托管）
+- 🌐 在线版：<https://lichenyu27.github.io/ESP32-Wed/>
+- ⬇️ 整包下载：[ESP32-Wed.zip](./ESP32-Wed.zip)（56 KB，解压双击 `start.bat` 就能跑）
 - 🐍 Python 库：`python/esp32web.py`（CPython 与 MicroPython 通用，零依赖）
 - 📦 仓库：<https://github.com/lichenyu27/ESP32-Wed>
 
@@ -46,6 +47,7 @@ ESP32-Wed/
 │   ├── micropython_minimal.py  只收不回的最小示例（裸 socket，回 204）
 │   └── pc_demo.py              电脑端示例（没有板子也能先把网页调通）
 ├── .vscode/launch.json         VS Code 按 F5 直接跑（自动开浏览器）
+├── ESP32-Wed.zip               整包快照（与仓库内容一致，方便一次下载）
 ├── .nojekyll                   GitHub Pages 用，别删
 └── README.md
 ```
@@ -55,6 +57,8 @@ ESP32-Wed/
 ## 3. 网页控制台怎么用
 
 ### 3.0 最快的一条路：双击转发器
+
+不想 git clone 的话，直接下仓库根目录的 **[`ESP32-Wed.zip`](./ESP32-Wed.zip)**（也可从 <https://github.com/lichenyu27/ESP32-Wed/raw/main/ESP32-Wed.zip> 或 Pages 上的 `/ESP32-Wed.zip` 取），解压到任意文件夹即可——里面就是完整的这套东西。
 
 仓库根目录的 **`forward.py`** 是个单文件转发器（只需 Python 自带库），它会把网页面板和转发接口一起跑起来，跨域、HTTPS 混合内容全都不用管。
 
