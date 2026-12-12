@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>ESP32 按钮控制台</title>
 <meta name="description" content="可视化按钮面板：一键向 ESP32 / 任意 HTTP 地址发送指令，支持拖动布局、自定义颜色、CORS 多模式发送。" />
-<link rel="stylesheet" href="./assets/style.css?v=1" />
+<link rel="stylesheet" href="./assets/style.css?v=2" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>" />
 </head>
 <body>
@@ -34,6 +34,7 @@
     <button class="btn ghost" id="exportBtn">导出</button>
     <button class="btn ghost" id="importBtn">导入</button>
     <input type="file" id="importFile" accept="application/json" hidden />
+    <a class="btn ghost" id="downloadBtn" href="./ESP32-Wed.zip" download="ESP32-Wed.zip" title="下载整包（转发器 + 网页面板 + 库 + 示例）">⬇ 下载整包</a>
     <button class="btn ghost" id="settingsBtn">⚙ 设置</button>
     <button class="btn ghost" id="logBtn">日志 <span id="logCount" class="pill">0</span></button>
   </div>
@@ -77,6 +78,7 @@
         <li>运行模式下<b>长按 0.4 秒</b>也能拖动。</li>
         <li>双击按钮可打开属性面板改名字 / 颜色 / 地址。</li>
         <li>所有配置存在浏览器本地（localStorage），换设备请用「导出 / 导入」。</li>
+        <li>想拿到整包（含转发器和板子代码）：点右上角「⬇ 下载整包」。</li>
       </ul>
     </section>
   </aside>
@@ -244,6 +246,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="./assets/app.js?v=1"></script>
+<script src="./assets/app.js?v=2"></script>
 </body>
 </html>

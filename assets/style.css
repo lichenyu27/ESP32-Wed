@@ -90,6 +90,8 @@ code { font-family: var(--mono); font-size: 0.92em; color: #9fe7f5; }
 .btn:active { transform: translateY(1px); }
 .btn.ghost { background: rgba(255, 255, 255, 0.04); border-color: var(--line-strong); color: var(--txt); }
 .btn.ghost:hover { background: rgba(255, 255, 255, 0.09); }
+a.btn { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+a.btn[disabled] { opacity: 0.5; pointer-events: none; }
 .btn.tiny { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
 .btn.danger { border-color: rgba(251, 113, 133, 0.5); color: #ffd5dc; }
 .btn.danger:hover { background: rgba(251, 113, 133, 0.18); }

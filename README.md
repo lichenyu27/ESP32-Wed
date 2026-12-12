@@ -60,6 +60,8 @@ ESP32-Wed/
 
 不想 git clone 的话，直接下仓库根目录的 **[`ESP32-Wed.zip`](./ESP32-Wed.zip)**（也可从 <https://github.com/lichenyu27/ESP32-Wed/raw/main/ESP32-Wed.zip> 或 Pages 上的 `/ESP32-Wed.zip` 取），解压到任意文件夹即可——里面就是完整的这套东西。
 
+> 页面右上角也有 **「⬇ 下载整包」** 按钮，鼠标悬停会显示当前包的大小；如果是从解压目录里打开的页面（那里没有 zip），按钮会自动改成跳 GitHub 下载。
+
 仓库根目录的 **`forward.py`** 是个单文件转发器（只需 Python 自带库），它会把网页面板和转发接口一起跑起来，跨域、HTTPS 混合内容全都不用管。
 
 **Windows**：双击 **`启动转发.bat`**（或 `start.bat`，两个内容一样，中文名解压后乱码就用后者），黑窗口出现、浏览器自动打开 `http://127.0.0.1:8765/`，就能用了。

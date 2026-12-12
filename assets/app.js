@@ -458,6 +458,28 @@
     }
   }
 
+  /* ---------------- 整包下载 ---------------- */
+  const ZIP_FALLBACK = "https://github.com/lichenyu27/ESP32-Wed/raw/main/ESP32-Wed.zip";
+  async function checkDownload() {
+    const a = $("downloadBtn");
+    if (!a) return;
+    try {
+      const r = await fetchWithTimeout("./ESP32-Wed.zip", { method: "HEAD", cache: "no-store" }, 2500);
+      if (!r.ok) throw new Error("no zip");
+      const len = Number(r.headers.get("content-length") || 0);
+      a.href = "./ESP32-Wed.zip";
+      a.setAttribute("download", "ESP32-Wed.zip");
+      a.title = len ? `下载整包 · ${Math.round(len / 1024)} KB（转发器 + 面板 + 库 + 示例）` : "下载整包";
+    } catch {
+      // 本地从解压目录里跑时，同目录没有 zip —— 退回 GitHub
+      a.href = ZIP_FALLBACK;
+      a.removeAttribute("download");
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.title = "本目录没有 zip，点击前往 GitHub 下载";
+    }
+  }
+
   /* ---------------- 触发按钮 ---------------- */
   async function fire(id) {
     const b = S.buttons.find((x) => x.id === id);
@@ -811,6 +833,7 @@
       $("mixedBanner").classList.remove("hidden");
     }
     probeProxy();
+    checkDownload();
     if (!S.settings.defaultTarget && !S.buttons.length) {
       // 首次访问的友好提示
       setTimeout(() => toast("先点「设置」填 ESP32 地址，再新建按钮"), 700);
