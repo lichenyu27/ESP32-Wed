@@ -458,26 +458,57 @@
     }
   }
 
-  /* ---------------- 整包下载 ---------------- */
-  const ZIP_FALLBACK = "https://github.com/lichenyu27/ESP32-Wed/raw/main/ESP32-Wed.zip";
-  async function checkDownload() {
-    const a = $("downloadBtn");
+  /* ---------------- 下载菜单 ---------------- */
+  const DL_ITEMS = [
+    { key: "dlFull", file: "ESP32-Wed.zip" },
+    { key: "dlServer", file: "ESP32-Wed-server.zip" },
+  ];
+  const GH_RAW = "https://github.com/lichenyu27/ESP32-Wed/raw/main/";
+
+  function closeDlMenu() {
+    $("dlMenu")?.classList.add("hidden");
+    $("downloadBtn")?.setAttribute("aria-expanded", "false");
+  }
+
+  async function probeZip(item) {
+    const a = $(item.key);
+    const sizeEl = $(item.key + "Size");
     if (!a) return;
     try {
-      const r = await fetchWithTimeout("./ESP32-Wed.zip", { method: "HEAD", cache: "no-store" }, 2500);
+      const r = await fetchWithTimeout("./" + item.file, { method: "HEAD", cache: "no-store" }, 2500);
       if (!r.ok) throw new Error("no zip");
       const len = Number(r.headers.get("content-length") || 0);
-      a.href = "./ESP32-Wed.zip";
-      a.setAttribute("download", "ESP32-Wed.zip");
-      a.title = len ? `下载整包 · ${Math.round(len / 1024)} KB（转发器 + 面板 + 库 + 示例）` : "下载整包";
+      a.href = "./" + item.file;
+      a.setAttribute("download", item.file);
+      if (sizeEl) sizeEl.textContent = len ? Math.round(len / 1024) + " KB" : "本地";
     } catch {
-      // 本地从解压目录里跑时，同目录没有 zip —— 退回 GitHub
-      a.href = ZIP_FALLBACK;
+      // 从解压目录里打开页面时，同目录没有 zip —— 退回 GitHub
+      a.href = GH_RAW + item.file;
       a.removeAttribute("download");
       a.target = "_blank";
       a.rel = "noopener";
-      a.title = "本目录没有 zip，点击前往 GitHub 下载";
+      if (sizeEl) sizeEl.textContent = "GitHub";
     }
+  }
+
+  function bindDownload() {
+    const btn = $("downloadBtn");
+    const menu = $("dlMenu");
+    if (!btn || !menu) return;
+    btn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const open = menu.classList.toggle("hidden") === false;
+      btn.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", (ev) => {
+      if (!menu.classList.contains("hidden") && !menu.contains(ev.target)) closeDlMenu();
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") closeDlMenu();
+    });
+    // 点完链接就收起，避免菜单挂在页面上
+    menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setTimeout(closeDlMenu, 300)));
+    DL_ITEMS.forEach(probeZip);
   }
 
   /* ---------------- 触发按钮 ---------------- */
@@ -833,7 +864,7 @@
       $("mixedBanner").classList.remove("hidden");
     }
     probeProxy();
-    checkDownload();
+    bindDownload();
     if (!S.settings.defaultTarget && !S.buttons.length) {
       // 首次访问的友好提示
       setTimeout(() => toast("先点「设置」填 ESP32 地址，再新建按钮"), 700);

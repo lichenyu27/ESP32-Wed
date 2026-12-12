@@ -5,7 +5,7 @@
 > 固件支持 **ESP32 / ESP32-C3 / C6 / C2 / S2 / S3**，芯片自动识别，换板不用改代码。
 
 - 🌐 在线版：<https://lichenyu27.github.io/ESP32-Wed/>
-- ⬇️ 整包下载：[ESP32-Wed.zip](./ESP32-Wed.zip)（56 KB，解压双击 `start.bat` 就能跑）
+- ⬇️ 下载：[本地服务器版](./ESP32-Wed-server.zip)（25 KB，只要跑起来）· [完整版](./ESP32-Wed.zip)（58 KB，含库和固件示例）
 - 🐍 Python 库：`python/esp32web.py`（CPython 与 MicroPython 通用，零依赖）
 - 📦 仓库：<https://github.com/lichenyu27/ESP32-Wed>
 
@@ -35,6 +35,7 @@ ESP32-Wed/
 ├── forward.py                  ★ 单文件转发器：托管页面 + 转发请求（零依赖）
 ├── 启动转发.bat                Windows 双击启动上面那个
 ├── start.bat                   同上，英文名版（中文名解压乱码时用）
+├── tools/build_zip.py          打包脚本：一条命令生成上面两个 zip
 ├── assets/
 │   ├── style.css               样式
 │   └── app.js                  交互逻辑（拖动 / 发送 / 日志 / 存储）
@@ -47,7 +48,8 @@ ESP32-Wed/
 │   ├── micropython_minimal.py  只收不回的最小示例（裸 socket，回 204）
 │   └── pc_demo.py              电脑端示例（没有板子也能先把网页调通）
 ├── .vscode/launch.json         VS Code 按 F5 直接跑（自动开浏览器）
-├── ESP32-Wed.zip               整包快照（与仓库内容一致，方便一次下载）
+├── ESP32-Wed.zip               完整版快照
+├── ESP32-Wed-server.zip        本地服务器版快照（只有跑起来需要的）
 ├── .nojekyll                   GitHub Pages 用，别删
 └── README.md
 ```
@@ -58,9 +60,17 @@ ESP32-Wed/
 
 ### 3.0 最快的一条路：双击转发器
 
-不想 git clone 的话，直接下仓库根目录的 **[`ESP32-Wed.zip`](./ESP32-Wed.zip)**（也可从 <https://github.com/lichenyu27/ESP32-Wed/raw/main/ESP32-Wed.zip> 或 Pages 上的 `/ESP32-Wed.zip` 取），解压到任意文件夹即可——里面就是完整的这套东西。
+不想 git clone 的话，页面右上角有 **「⬇ 下载」** 菜单，两个包按需取：
 
-> 页面右上角也有 **「⬇ 下载整包」** 按钮，鼠标悬停会显示当前包的大小；如果是从解压目录里打开的页面（那里没有 zip），按钮会自动改成跳 GitHub 下载。
+| 包 | 大小 | 里面有什么 | 适合谁 |
+| --- | --- | --- | --- |
+| **[ESP32-Wed-server.zip](./ESP32-Wed-server.zip)** | 约 25 KB | 面板 + 转发器 + 启动脚本 + `使用说明.txt` | **只想用**：解压双击就能点按钮控制板子 |
+| **[ESP32-Wed.zip](./ESP32-Wed.zip)** | 约 58 KB | 上面全部 + Python 库 + 固件示例 + 完整文档 | **想改**：要调库、改固件、看 C3 适配细节 |
+
+两个包解压后都是“双击 `start.bat` 即用”，不需要 `pip install`，也不需要联网。区别只是完整版多了 `python/`（给板子用的库）、`examples/`（固件示例）和这份长文档。
+
+> 下载按钮会自动探测同目录有没有 zip：有就本地直下（与当前页面同版本），没有（比如从解压目录里打开页面）就跳到 GitHub 的 `raw` 地址。
+> 页面上的两个包都能在 Pages 直接取：`/ESP32-Wed-server.zip`、`/ESP32-Wed.zip`。
 
 仓库根目录的 **`forward.py`** 是个单文件转发器（只需 Python 自带库），它会把网页面板和转发接口一起跑起来，跨域、HTTPS 混合内容全都不用管。
 
