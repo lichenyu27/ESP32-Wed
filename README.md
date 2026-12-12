@@ -8,9 +8,8 @@
 - 🐍 Python 库：`python/esp32web.py`（CPython 与 MicroPython 通用，零依赖）
 - 📦 仓库：<https://github.com/lichenyu27/ESP32-Wed>
 
-> **关于托管**：在线地址当前由 `lichenyu27.github.io` 站点下的 `/ESP32-Wed/` 目录提供，打开即用。
-> 如果希望改由 `ESP32-Wed` 仓库自身发布（URL 不变），去仓库 **Settings → Pages → Deploy from a branch → main / (root) → Save** 点一下即可；
-> 创建仓库用的令牌没有 `pages` 权限，所以这一步只能手动完成。
+> **关于托管**：在线地址已由 `ESP32-Wed` 仓库自身发布（Pages：`main` / `(root)`），push 到 main 后自动重建，一般 30~60 秒生效。
+> 同一个 URL 下另有一份早期镜像（`lichenyu27.github.io` 仓库里的 `/ESP32-Wed/` 目录），只是备份，不影响访问。
 
 ---
 
